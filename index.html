@@ -1,307 +1,186 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <meta name="description" content="Madhumitha's personal developer portfolio">
-
-    <title>Madhumitha | Developer Portfolio</title>
-
+    <title>TaskFlow - Productivity Tracker</title>
     <link rel="stylesheet" href="style.css">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 
 <body>
 
-    <!-- Navigation -->
-    <header>
-        <nav class="navbar">
+<div class="app-container">
 
-            <a href="#home" class="logo">Madhu<span>.</span></a>
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
 
-            <ul class="nav-links" id="navLinks">
-                <li><a href="#home">Home</a></li>
-                <li><a href="#about">About</a></li>
-                <li><a href="#skills">Skills</a></li>
-                <li><a href="#projects">Projects</a></li>
-                <li><a href="#contact">Contact</a></li>
-            </ul>
+        <div class="brand">
+            <div class="brand-icon">T</div>
+            <h2>Task<span>Flow</span></h2>
+        </div>
 
-            <div class="nav-actions">
-                <button id="themeToggle" class="theme-btn" aria-label="Toggle theme">☀</button>
-                <button id="menuToggle" class="menu-btn" aria-label="Toggle menu">☰</button>
-            </div>
+        <p class="menu-heading">MENU</p>
 
+        <nav class="sidebar-menu">
+            <button class="nav-item active" data-filter="all">
+                <span>▦</span> Dashboard
+            </button>
+
+            <button class="nav-item" data-filter="active">
+                <span>◷</span> My Tasks
+            </button>
+
+            <button class="nav-item" data-filter="completed">
+                <span>✓</span> Completed
+            </button>
         </nav>
-    </header>
 
-    <main>
+        <div class="sidebar-categories">
 
-        <!-- Home -->
-        <section class="hero section" id="home">
+            <p class="menu-heading">CATEGORIES</p>
 
-            <div class="hero-content">
+            <button class="category-item" data-category="Work">
+                <span class="category-dot work-dot"></span>
+                Work
+            </button>
 
-                <p class="welcome">WELCOME TO MY PORTFOLIO</p>
+            <button class="category-item" data-category="Personal">
+                <span class="category-dot personal-dot"></span>
+                Personal
+            </button>
 
-                <h1>Hi, I'm <span>Madhumitha</span></h1>
+            <button class="category-item" data-category="Study">
+                <span class="category-dot study-dot"></span>
+                Study
+            </button>
 
-                <h2>Computer Science Engineering Student</h2>
+        </div>
 
-                <p class="hero-description">
-                    I am a passionate Computer Science Engineering student
-                    interested in web development and modern technologies.
-                    I enjoy learning new skills and creating useful
-                    web applications.
-                </p>
+        <div class="sidebar-footer">
+            <p>TaskFlow Productivity</p>
+            <span>Stay organized. Stay productive.</span>
+        </div>
 
-                <div class="hero-buttons">
-                    <a href="#projects" class="btn primary-btn">View My Work</a>
-                    <a href="#contact" class="btn secondary-btn">Contact Me</a>
-                </div>
+    </aside>
 
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOP BAR -->
+        <header class="topbar">
+
+            <div>
+                <p class="top-label">PRODUCTIVITY WORKSPACE</p>
+                <h1>Dashboard</h1>
             </div>
 
-            <div class="hero-card">
-                <div class="profile-circle">M</div>
-                <h3>Madhumitha</h3>
-                <p>Computer Science Engineering Student</p>
-                <div class="availability">● Learning and Growing</div>
+            <div class="top-actions">
+                <p class="today-date" id="todayDate"></p>
+
+                <button class="theme-btn" id="themeToggle">
+                    🌙
+                </button>
+            </div>
+
+        </header>
+
+        <!-- WELCOME SECTION -->
+        <section class="welcome-section">
+
+            <div>
+                <h2>Welcome Back! 👋</h2>
+                <p>Manage your tasks and make today productive.</p>
+            </div>
+
+            <button class="add-task-btn" id="openModalBtn">
+                + Add New Task
+            </button>
+
+        </section>
+
+        <!-- STATISTICS -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-icon total-icon">▦</div>
+                <p>Total Tasks</p>
+                <h2 id="totalTasks">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon active-icon">◷</div>
+                <p>Active Tasks</p>
+                <h2 id="activeTasks">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon completed-icon">✓</div>
+                <p>Completed</p>
+                <h2 id="completedTasks">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon progress-icon">%</div>
+                <p>Progress</p>
+                <h2 id="progressValue">0%</h2>
             </div>
 
         </section>
 
-        <!-- About -->
-        <section class="section" id="about">
+        <!-- TASK SECTION -->
+        <section class="task-section">
 
-            <div class="section-heading">
-                <p>GET TO KNOW ME</p>
-                <h2>About Me</h2>
-            </div>
+            <div class="task-section-header">
 
-            <div class="about-content">
-
-                <div class="about-text">
-                    <h3>Hello! I'm Madhumitha.</h3>
-
-                    <p>
-                        I am pursuing B.E. Computer Science and Engineering
-                        at RVS College of Engineering.
-                    </p>
-
-                    <p>
-                        I am interested in web development and enjoy
-                        creating interactive and user-friendly websites.
-                    </p>
-
-                    <p>
-                        I am continuously improving my programming
-                        knowledge through practical learning and projects.
-                    </p>
+                <div>
+                    <h2>My Tasks</h2>
+                    <p>Organize and track your daily activities.</p>
                 </div>
 
-                <div class="about-details">
-
-                    <div class="detail-box">
-                        <h3>Education</h3>
-                        <p>B.E. Computer Science and Engineering</p>
-                    </div>
-
-                    <div class="detail-box">
-                        <h3>College</h3>
-                        <p>RVS College of Engineering</p>
-                    </div>
-
-                    <div class="detail-box">
-                        <h3>Area of Interest</h3>
-                        <p>Web Development</p>
-                    </div>
-
-                </div>
-
-            </div>
-
-        </section>
-
-        <!-- Skills -->
-        <section class="section" id="skills">
-
-            <div class="section-heading">
-                <p>MY TECHNICAL KNOWLEDGE</p>
-                <h2>My Skills</h2>
-            </div>
-
-            <div class="skills-grid">
-
-                <div class="skill-card">
-                    <span>🌐</span>
-                    <h3>HTML5</h3>
-                    <p>Web Structure</p>
-                    <div class="skill-level">Currently Learning</div>
-                </div>
-
-                <div class="skill-card">
-                    <span>🎨</span>
-                    <h3>CSS3</h3>
-                    <p>Web Styling and Responsive Design</p>
-                    <div class="skill-level">Currently Learning</div>
-                </div>
-
-                <div class="skill-card">
-                    <span>⚡</span>
-                    <h3>JavaScript</h3>
-                    <p>Interactive Web Development</p>
-                    <div class="skill-level">Currently Learning</div>
-                </div>
-
-            </div>
-
-        </section>
-
-        <!-- Projects -->
-        <section class="section" id="projects">
-
-            <div class="section-heading">
-                <p>MY WORK</p>
-                <h2>My Projects</h2>
-            </div>
-
-            <div class="projects-grid">
-
-                <div class="project-card">
-
-                    <div class="project-icon">🌾</div>
-
-                    <h3>AgroLedger</h3>
-
-                    <p>
-                        An agricultural management application concept
-                        designed to organize billing, accounts and
-                        transaction information.
-                    </p>
-
-                    <div class="project-tags">
-                        <span>Web Development</span>
-                        <span>JavaScript</span>
-                    </div>
-
-                    <div class="project-status">Project Entry</div>
-
-                </div>
-
-                <div class="project-card">
-
-                    <div class="project-icon">📝</div>
-
-                    <h3>Quiz Management System</h3>
-
-                    <p>
-                        A quiz application concept for presenting
-                        questions and helping users practice and
-                        review their answers.
-                    </p>
-
-                    <div class="project-tags">
-                        <span>Programming</span>
-                        <span>Web Development</span>
-                    </div>
-
-                    <div class="project-status">Project Entry</div>
-
-                </div>
-
-            </div>
-
-        </section>
-
-        <!-- Resume -->
-        <section class="section resume-section" id="resume">
-
-            <div class="section-heading">
-                <p>MY BACKGROUND</p>
-                <h2>My Resume</h2>
-            </div>
-
-            <p>
-                Interested in knowing more about my education and skills?
-            </p>
-
-            <a
-                href="./Madhumitha_Resume.pdf"
-                class="btn primary-btn"
-                download="Madhumitha_Resume.pdf">
-
-                Download Resume ↓
-
-            </a>
-
-        </section>
-
-        <!-- Contact -->
-        <section class="section" id="contact">
-
-            <div class="section-heading">
-                <p>LET'S CONNECT</p>
-                <h2>Contact Me</h2>
-            </div>
-
-            <div class="contact-container">
-
-                <p>
-                    Feel free to connect with me for learning,
-                    collaboration and project discussions.
-                </p>
-
-                <p>
-                    <strong>Email:</strong>
-                    <a href="mailto:madhumitha120508@gmail.com">
-                        madhumitha120508@gmail.com
-                    </a>
-                </p>
-
-                <p>
-                    <strong>Phone:</strong>
-                    <a href="tel:7806950025">
-                        7806950025
-                    </a>
-                </p>
-
-                <form id="contactForm">
+                <div class="task-tools">
 
                     <input
-                        type="text"
-                        id="name"
-                        placeholder="Your Name"
-                        required
+                        type="search"
+                        id="searchInput"
+                        placeholder="🔍 Search tasks..."
                     >
 
-                    <input
-                        type="email"
-                        id="email"
-                        placeholder="Your Email"
-                        required
-                    >
+                    <select id="categoryFilter">
+                        <option value="All">All Categories</option>
+                        <option value="Work">Work</option>
+                        <option value="Personal">Personal</option>
+                        <option value="Study">Study</option>
+                    </select>
 
-                    <textarea
-                        id="message"
-                        placeholder="Your Message"
-                        rows="5"
-                        required
-                    ></textarea>
+                </div>
 
-                    <button type="submit" class="btn primary-btn">
-                        Send Message
-                    </button>
+            </div>
 
-                </form>
+            <!-- FILTER TABS -->
+            <div class="filter-tabs">
 
-                <p id="formMessage" class="form-message"></p>
+                <button class="filter-btn active" data-filter="all">
+                    All
+                </button>
+
+                <button class="filter-btn" data-filter="active">
+                    Active
+                </button>
+
+                <button class="filter-btn" data-filter="completed">
+                    Completed
+                </button>
+
+            </div>
+
+            <!-- TASK LIST -->
+            <div class="task-list" id="taskList">
+
+                <div class="empty-state" id="emptyState">
+                    <div class="empty-icon">📝</div>
+                    <h3>No tasks yet!</h3>
+                    <p>Click Add New Task to get started.</p>
+                </div>
 
             </div>
 
@@ -309,13 +188,91 @@
 
     </main>
 
-    <!-- Footer -->
-    <footer>
-        <p>© <span id="year"></span> Madhumitha. All Rights Reserved.</p>
-        <a href="#home">Back to Top ↑</a>
-    </footer>
+</div>
 
-    <script src="script.js"></script>
+<!-- ADD / EDIT TASK MODAL -->
+<div class="modal" id="taskModal">
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+
+            <div>
+                <h2 id="modalTitle">Add New Task</h2>
+                <p>Create a task and stay organized.</p>
+            </div>
+
+            <button class="close-btn" id="closeModalBtn">
+                &times;
+            </button>
+
+        </div>
+
+        <form id="taskForm">
+
+            <label for="taskTitle">Task Title</label>
+
+            <input
+                type="text"
+                id="taskTitle"
+                placeholder="Enter task title"
+                required
+            >
+
+            <label for="taskDescription">Description</label>
+
+            <textarea
+                id="taskDescription"
+                rows="3"
+                placeholder="Enter task description"
+            ></textarea>
+
+            <label for="taskCategory">Category</label>
+
+            <select id="taskCategory" required>
+                <option value="Work">Work</option>
+                <option value="Personal">Personal</option>
+                <option value="Study">Study</option>
+            </select>
+
+            <label for="taskDueDate">Due Date</label>
+
+            <input
+                type="date"
+                id="taskDueDate"
+                required
+            >
+
+            <div class="modal-buttons">
+
+                <button
+                    type="button"
+                    class="cancel-btn"
+                    id="cancelBtn"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    type="submit"
+                    class="save-btn"
+                    id="saveTaskBtn"
+                >
+                    Save Task
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<!-- NOTIFICATION -->
+<div class="toast" id="toast"></div>
+
+<script src="script.js"></script>
 
 </body>
 </html>
