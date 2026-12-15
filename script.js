@@ -1,590 +1,160 @@
-/* ==================================
-   TASKFLOW - PRODUCTIVITY TRACKER
-================================== */
+const cityInput = document.getElementById("cityInput");
+const searchBtn = document.getElementById("searchBtn");
+const message = document.getElementById("message");
+const weatherContent = document.getElementById("weatherContent");
 
-// GET HTML ELEMENTS
+const weatherCodes = {
+    0: ["Clear sky", "☀️"],
+    1: ["Mainly clear", "🌤️"],
+    2: ["Partly cloudy", "⛅"],
+    3: ["Overcast", "☁️"],
+    45: ["Fog", "🌫️"],
+    48: ["Fog", "🌫️"],
+    51: ["Light drizzle", "🌦️"],
+    53: ["Drizzle", "🌦️"],
+    55: ["Heavy drizzle", "🌧️"],
+    61: ["Light rain", "🌦️"],
+    63: ["Rain", "🌧️"],
+    65: ["Heavy rain", "🌧️"],
+    71: ["Light snow", "🌨️"],
+    73: ["Snow", "❄️"],
+    75: ["Heavy snow", "❄️"],
+    80: ["Rain showers", "🌧️"],
+    81: ["Rain showers", "🌧️"],
+    82: ["Heavy showers", "⛈️"],
+    95: ["Thunderstorm", "⛈️"],
+    96: ["Thunderstorm", "⛈️"],
+    99: ["Thunderstorm", "⛈️"]
+};
 
-const taskList = document.getElementById("taskList");
-const taskModal = document.getElementById("taskModal");
-const taskForm = document.getElementById("taskForm");
+async function getWeather() {
+    const city = cityInput.value.trim();
 
-const openModalBtn = document.getElementById("openModalBtn");
-const closeModalBtn = document.getElementById("closeModalBtn");
-const cancelBtn = document.getElementById("cancelBtn");
-
-const taskTitle = document.getElementById("taskTitle");
-const taskDescription = document.getElementById("taskDescription");
-const taskCategory = document.getElementById("taskCategory");
-const taskDueDate = document.getElementById("taskDueDate");
-
-const searchInput = document.getElementById("searchInput");
-const categoryFilter = document.getElementById("categoryFilter");
-
-const themeToggle = document.getElementById("themeToggle");
-const toast = document.getElementById("toast");
-
-// APPLICATION DATA
-
-let tasks = JSON.parse(localStorage.getItem("taskflow_tasks")) || [];
-
-let currentFilter = "all";
-let editingTaskId = null;
-
-// SAVE TASKS TO LOCAL STORAGE
-
-function saveTasks() {
-    localStorage.setItem("taskflow_tasks", JSON.stringify(tasks));
-}
-
-// SHOW NOTIFICATION
-
-function showToast(message) {
-    toast.textContent = message;
-    toast.classList.add("show");
-
-    setTimeout(() => {
-        toast.classList.remove("show");
-    }, 2500);
-}
-
-// DATE DISPLAY
-
-function displayDate() {
-    const dateElement = document.getElementById("todayDate");
-
-    dateElement.textContent = new Date().toLocaleDateString(
-        "en-IN",
-        {
-            weekday: "short",
-            day: "numeric",
-            month: "short",
-            year: "numeric"
-        }
-    );
-}
-
-// MODAL FUNCTIONS
-
-function openModal() {
-    taskModal.classList.add("show");
-}
-
-function closeModal() {
-    taskModal.classList.remove("show");
-    taskForm.reset();
-    editingTaskId = null;
-
-    document.getElementById("modalTitle").textContent = "Add New Task";
-    document.getElementById("saveTaskBtn").textContent = "Save Task";
-}
-
-openModalBtn.addEventListener("click", () => {
-    closeModal();
-    openModal();
-});
-
-closeModalBtn.addEventListener("click", closeModal);
-cancelBtn.addEventListener("click", closeModal);
-
-taskModal.addEventListener("click", (event) => {
-    if (event.target === taskModal) {
-        closeModal();
-    }
-});
-
-// ADD OR UPDATE TASK
-
-taskForm.addEventListener("submit", (event) => {
-
-    event.preventDefault();
-
-    const title = taskTitle.value.trim();
-    const description = taskDescription.value.trim();
-    const category = taskCategory.value;
-    const dueDate = taskDueDate.value;
-
-    if (!title || !dueDate) {
-        showToast("Please fill all required fields!");
+    if (!city) {
+        showMessage("Please enter a city name.");
         return;
     }
 
-    if (editingTaskId !== null) {
+    try {
+        searchBtn.disabled = true;
+        searchBtn.textContent = "Loading...";
+        message.textContent = "Loading weather data...";
+        weatherContent.classList.add("hidden");
 
-        tasks = tasks.map(task => {
+        // Find city coordinates
+        const geoResponse = await fetch(
+            `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`
+        );
 
-            if (task.id === editingTaskId) {
-                return {
-                    ...task,
-                    title,
-                    description,
-                    category,
-                    dueDate
-                };
-            }
-
-            return task;
-
-        });
-
-        showToast("Task updated successfully!");
-
-    } else {
-
-        const newTask = {
-            id: Date.now(),
-            title: title,
-            description: description,
-            category: category,
-            dueDate: dueDate,
-            completed: false,
-            createdAt: new Date().toISOString()
-        };
-
-        tasks.push(newTask);
-
-        showToast("New task added successfully!");
-
-    }
-
-    saveTasks();
-    renderTasks();
-    closeModal();
-
-});
-
-// EDIT TASK
-
-function editTask(id) {
-
-    const task = tasks.find(task => task.id === id);
-
-    if (!task) return;
-
-    editingTaskId = id;
-
-    taskTitle.value = task.title;
-    taskDescription.value = task.description;
-    taskCategory.value = task.category;
-    taskDueDate.value = task.dueDate;
-
-    document.getElementById("modalTitle").textContent = "Edit Task";
-
-    document.getElementById("saveTaskBtn").textContent = "Update Task";
-
-    openModal();
-}
-
-// DELETE TASK
-
-function deleteTask(id) {
-
-    const confirmDelete = confirm(
-        "Are you sure you want to delete this task?"
-    );
-
-    if (!confirmDelete) return;
-
-    tasks = tasks.filter(task => task.id !== id);
-
-    saveTasks();
-    renderTasks();
-
-    showToast("Task deleted successfully!");
-
-}
-
-// COMPLETE / UNCOMPLETE TASK
-
-function toggleTask(id) {
-
-    tasks = tasks.map(task => {
-
-        if (task.id === id) {
-            return {
-                ...task,
-                completed: !task.completed
-            };
+        if (!geoResponse.ok) {
+            throw new Error("Unable to search city.");
         }
 
-        return task;
+        const geoData = await geoResponse.json();
 
-    });
-
-    saveTasks();
-    renderTasks();
-
-    showToast("Task status updated!");
-
-}
-
-// SAFE HTML TEXT
-
-function escapeHTML(value) {
-
-    return String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
-    })[char]);
-
-}
-
-// FORMAT DUE DATE
-
-function formatDate(date) {
-
-    if (!date) return "No date";
-
-    return new Date(date + "T00:00:00").toLocaleDateString(
-        "en-IN",
-        {
-            day: "numeric",
-            month: "short",
-            year: "numeric"
+        if (!geoData.results || geoData.results.length === 0) {
+            throw new Error("City not found. Please enter a valid city.");
         }
-    );
 
-}
+        const location = geoData.results[0];
+        const latitude = location.latitude;
+        const longitude = location.longitude;
 
-// FILTER TASKS
-
-function getFilteredTasks() {
-
-    let filteredTasks = [...tasks];
-
-    // STATUS FILTER
-
-    if (currentFilter === "active") {
-        filteredTasks = filteredTasks.filter(
-            task => !task.completed
-        );
-    }
-
-    if (currentFilter === "completed") {
-        filteredTasks = filteredTasks.filter(
-            task => task.completed
-        );
-    }
-
-    // CATEGORY FILTER
-
-    const selectedCategory = categoryFilter.value;
-
-    if (selectedCategory !== "All") {
-
-        filteredTasks = filteredTasks.filter(
-            task => task.category === selectedCategory
+        // Get current weather and five-day forecast
+        const weatherResponse = await fetch(
+            `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,surface_pressure,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=5&timezone=auto`
         );
 
+        if (!weatherResponse.ok) {
+            throw new Error("Unable to get weather data.");
+        }
+
+        const data = await weatherResponse.json();
+
+        displayWeather(location, data);
+
+        message.textContent = "";
+        weatherContent.classList.remove("hidden");
+
+    } catch (error) {
+        showMessage(error.message || "Something went wrong. Please try again.");
+    } finally {
+        searchBtn.disabled = false;
+        searchBtn.textContent = "Search";
     }
-
-    // SEARCH FILTER
-
-    const searchText = searchInput.value.toLowerCase().trim();
-
-    if (searchText) {
-
-        filteredTasks = filteredTasks.filter(task =>
-
-            task.title.toLowerCase().includes(searchText) ||
-
-            task.description.toLowerCase().includes(searchText)
-
-        );
-
-    }
-
-    return filteredTasks;
-
 }
 
-// DISPLAY TASKS
+function displayWeather(location, data) {
+    const current = data.current;
+    const daily = data.daily;
 
-function renderTasks() {
+    document.getElementById("cityName").textContent =
+        `${location.name}, ${location.country}`;
 
-    const filteredTasks = getFilteredTasks();
+    document.getElementById("date").textContent =
+        new Date(current.time).toLocaleString();
 
-    taskList.innerHTML = "";
+    document.getElementById("temperature").textContent =
+        `${Math.round(current.temperature_2m)}°C`;
 
-    if (filteredTasks.length === 0) {
+    const condition = weatherCodes[current.weather_code] || ["Unknown", "🌡️"];
 
-        taskList.innerHTML = `
-            <div class="empty-state">
-                <div class="empty-icon">📝</div>
-                <h3>No tasks found!</h3>
-                <p>Add a new task or change your filters.</p>
-            </div>
-        `;
+    document.getElementById("description").textContent = condition[0];
+    document.getElementById("weatherIcon").textContent = condition[1];
 
-    } else {
+    document.getElementById("humidity").textContent =
+        `${current.relative_humidity_2m}%`;
 
-        filteredTasks.forEach(task => {
+    document.getElementById("wind").textContent =
+        `${current.wind_speed_10m} km/h`;
 
-            const taskElement = document.createElement("div");
+    document.getElementById("pressure").textContent =
+        `${Math.round(current.surface_pressure)} hPa`;
 
-            taskElement.className = "task-item";
-
-            if (task.completed) {
-                taskElement.classList.add("completed");
-            }
-
-            taskElement.innerHTML = `
-
-                <input
-                    type="checkbox"
-                    class="task-check"
-                    ${task.completed ? "checked" : ""}
-                    aria-label="Mark task completed"
-                    data-action="toggle"
-                    data-id="${task.id}"
-                >
-
-                <div class="task-info">
-
-                    <h3>${escapeHTML(task.title)}</h3>
-
-                    <p>${escapeHTML(task.description || "No description")}</p>
-
-                    <div class="task-meta">
-
-                        <span class="task-category">
-                            ${escapeHTML(task.category)}
-                        </span>
-
-                        <span class="task-date">
-                            📅 ${formatDate(task.dueDate)}
-                        </span>
-
-                    </div>
-
-                </div>
-
-                <div class="task-actions">
-
-                    <button
-                        type="button"
-                        data-action="edit"
-                        data-id="${task.id}"
-                        title="Edit task"
-                    >
-                        ✏️
-                    </button>
-
-                    <button
-                        type="button"
-                        data-action="delete"
-                        data-id="${task.id}"
-                        title="Delete task"
-                    >
-                        🗑️
-                    </button>
-
-                </div>
-
-            `;
-
-            taskList.appendChild(taskElement);
-
-        });
-
-    }
-
-    updateStatistics();
-
+    displayForecast(daily);
 }
 
-// TASK ACTIONS
+function displayForecast(daily) {
+    const forecastList = document.getElementById("forecastList");
+    forecastList.innerHTML = "";
 
-taskList.addEventListener("click", (event) => {
+    daily.time.forEach((date, index) => {
+        const condition = weatherCodes[daily.weather_code[index]]
+            || ["Unknown", "🌡️"];
 
-    const button = event.target.closest("button[data-action]");
+        const day = new Date(date + "T12:00:00")
+            .toLocaleDateString("en-US", { weekday: "short" });
 
-    if (!button) return;
+        const card = document.createElement("div");
+        card.className = "forecast-card";
 
-    const id = Number(button.dataset.id);
-    const action = button.dataset.action;
+        const dayTitle = document.createElement("h4");
+        dayTitle.textContent = day;
 
-    if (action === "edit") {
-        editTask(id);
-    }
+        const icon = document.createElement("div");
+        icon.className = "icon";
+        icon.textContent = condition[1];
 
-    if (action === "delete") {
-        deleteTask(id);
-    }
+        const description = document.createElement("p");
+        description.textContent = condition[0];
 
-});
+        const temperature = document.createElement("strong");
+        temperature.textContent =
+            `${Math.round(daily.temperature_2m_max[index])}° / ${Math.round(daily.temperature_2m_min[index])}°`;
 
-taskList.addEventListener("change", (event) => {
-
-    const checkbox = event.target.closest(
-        'input[data-action="toggle"]'
-    );
-
-    if (!checkbox) return;
-
-    toggleTask(Number(checkbox.dataset.id));
-
-});
-
-// UPDATE DASHBOARD STATISTICS
-
-function updateStatistics() {
-
-    const total = tasks.length;
-
-    const completed = tasks.filter(
-        task => task.completed
-    ).length;
-
-    const active = total - completed;
-
-    const progress = total === 0
-        ? 0
-        : Math.round((completed / total) * 100);
-
-    document.getElementById("totalTasks").textContent = total;
-
-    document.getElementById("activeTasks").textContent = active;
-
-    document.getElementById("completedTasks").textContent = completed;
-
-    document.getElementById("progressValue").textContent =
-        progress + "%";
-
-}
-
-// FILTER BUTTONS
-
-document.querySelectorAll(".filter-btn").forEach(button => {
-
-    button.addEventListener("click", () => {
-
-        currentFilter = button.dataset.filter;
-
-        document.querySelectorAll(".filter-btn").forEach(btn => {
-            btn.classList.remove("active");
-        });
-
-        button.classList.add("active");
-
-        document.querySelectorAll(".nav-item").forEach(btn => {
-            btn.classList.remove("active");
-        });
-
-        renderTasks();
-
+        card.append(dayTitle, icon, description, temperature);
+        forecastList.appendChild(card);
     });
+}
 
-});
+function showMessage(text) {
+    message.textContent = text;
+}
 
-// SIDEBAR NAVIGATION
+searchBtn.addEventListener("click", getWeather);
 
-document.querySelectorAll(".nav-item").forEach(button => {
-
-    button.addEventListener("click", () => {
-
-        currentFilter = button.dataset.filter;
-
-        document.querySelectorAll(".nav-item").forEach(btn => {
-            btn.classList.remove("active");
-        });
-
-        button.classList.add("active");
-
-        document.querySelectorAll(".filter-btn").forEach(btn => {
-
-            btn.classList.toggle(
-                "active",
-                btn.dataset.filter === currentFilter
-            );
-
-        });
-
-        categoryFilter.value = "All";
-
-        renderTasks();
-
-    });
-
-});
-
-// CATEGORY NAVIGATION
-
-document.querySelectorAll(".category-item").forEach(button => {
-
-    button.addEventListener("click", () => {
-
-        categoryFilter.value = button.dataset.category;
-
-        currentFilter = "all";
-
-        document.querySelectorAll(".nav-item").forEach(btn => {
-            btn.classList.remove("active");
-        });
-
-        document.querySelectorAll(".filter-btn").forEach(btn => {
-            btn.classList.toggle(
-                "active",
-                btn.dataset.filter === "all"
-            );
-        });
-
-        renderTasks();
-
-    });
-
-});
-
-// SEARCH TASKS
-
-searchInput.addEventListener("input", renderTasks);
-
-// CATEGORY FILTER
-
-categoryFilter.addEventListener("change", renderTasks);
-
-// DARK / LIGHT MODE
-
-themeToggle.addEventListener("click", () => {
-
-    document.body.classList.toggle("dark-theme");
-
-    const isDark = document.body.classList.contains("dark-theme");
-
-    themeToggle.textContent = isDark ? "☀️" : "🌙";
-
-    localStorage.setItem("taskflow_theme", isDark ? "dark" : "light");
-
-});
-
-// LOAD SAVED THEME
-
-function loadTheme() {
-
-    const savedTheme = localStorage.getItem("taskflow_theme");
-
-    if (savedTheme === "dark") {
-
-        document.body.classList.add("dark-theme");
-
-        themeToggle.textContent = "☀️";
-
+cityInput.addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+        getWeather();
     }
-
-}
-
-// INITIALIZE APPLICATION
-
-function initializeApp() {
-
-    displayDate();
-
-    loadTheme();
-
-    renderTasks();
-
-}
-
-initializeApp();
+});
